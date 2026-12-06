@@ -82,16 +82,27 @@ function chords(bpm: number, offsetMs: number, beatsPerChord: number): ChordSegm
 	return out;
 }
 
+// Requests can arrive while the wasm is still loading; every handler waits for it.
+let ready: Promise<void> | null = null;
+
+async function init(url: string) {
+	const res = await fetch(url);
+	if (!res.ok) throw new Error(`sound-core.wasm: HTTP ${res.status}`);
+	sc = await instantiateSoundCore(await res.arrayBuffer());
+	post({ type: 'ready', version: sc.x.sc_version() });
+}
+
 self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
 	const m = e.data;
 	try {
+		if (m.type === 'init') {
+			ready = init(m.wasmUrl);
+			await ready;
+			return;
+		}
+		if (!ready) throw new Error('sound-core: init was not sent');
+		await ready;
 		switch (m.type) {
-			case 'init': {
-				const bytes = await (await fetch(m.wasmUrl)).arrayBuffer();
-				sc = await instantiateSoundCore(bytes);
-				post({ type: 'ready', version: sc.x.sc_version() });
-				break;
-			}
 			case 'analyze':
 				job = m.id;
 				await analyze(m.id, m.pcm, m.channels, m.sr, m.plane, m.params);
