@@ -1,0 +1,68 @@
+name: Deploy site
+
+# Builds the Svelte site with sound-core.wasm from the latest shinra-engine/sound-core release
+# and deploys it to GitHub Pages. Re-run by hand (workflow_dispatch) after a new sound-core release.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  SOUND_CORE_WASM: https://github.com/shinra-engine/sound-core/releases/latest/download/sound-core.wasm
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Download released sound-core.wasm
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o static/sound-core.wasm "$SOUND_CORE_WASM"
+          test -s static/sound-core.wasm
+
+      - name: Build image
+        run: docker compose build frontend
+
+      - name: Extract static site from the container
+        run: |
+          docker compose create frontend
+          docker compose cp frontend:/app/build ./build
+          docker compose rm -f frontend
+          test -f build/index.html
+          test -s build/sound-core.wasm
+          grep -q '/SoundTool/_app/' build/404.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Smoke test the published site
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 10 --retry-all-errors "${PAGE_URL%/}/" > /dev/null
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 10 --retry-all-errors "${PAGE_URL%/}/sound-core.wasm" > /dev/null

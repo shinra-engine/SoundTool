@@ -1,0 +1,21 @@
+.tmp
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.tmp/
+node_modules/
+.svelte-kit/
+build/
+vite.config.ts.timestamp-*
+
+# Rust / wasm build output. static/sound-core.wasm comes from the latest sound-core release
+# (npm run wasm:fetch) or a local build (npm run wasm).
+*.wasm
+
+# Third-party binaries and local reverse-engineering notes: never commit.
+*.zip
+ackiesound_downloads/
+re/

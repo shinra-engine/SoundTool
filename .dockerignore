@@ -1,0 +1,13 @@
+.git
+.github
+.env
+.env.*
+*.pem
+*.key
+.tmp
+node_modules
+.svelte-kit
+build
+ackiesound_downloads
+re
+*.zip

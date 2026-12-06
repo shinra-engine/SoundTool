@@ -1,0 +1,40 @@
+name: Test
+
+# Lint, type check and build the site. sound-core (the DSP wasm) is tested and released in its own repo.
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan git history for secrets
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
+
+  web:
+    name: Svelte (lint, type check, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker compose build frontend
+      - name: Lint
+        run: docker compose run --rm --no-deps frontend npm run lint:check
+      - name: Type check
+        run: docker compose run --rm --no-deps frontend npm run check
