@@ -2,7 +2,7 @@
 
 A browser app for transcribing music by ear: piano-roll spectrum, chord and tempo detection, slow-down and pitch shift, A–B loop, EQ, vocal cut, and automatic transcription to MIDI.
 
-https://shinramage.github.io/SoundTool/
+https://shinra-engine.github.io/SoundTool/
 
 The audio analysis and DSP run in [sound-core](https://github.com/shinra-engine/sound-core) (Rust → WebAssembly). Each deploy downloads the wasm from sound-core's latest release.
 

@@ -7,7 +7,7 @@ const config = {
 	compilerOptions: { runes: true },
 	kit: {
 		adapter: adapter({ fallback: '404.html' }),
-		// Served at https://shinramage.github.io/SoundTool/ (dev uses the same path).
+		// Served at https://shinra-engine.github.io/SoundTool/ (dev uses the same path).
 		paths: { base: '/SoundTool' }
 	}
 };

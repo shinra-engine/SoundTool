@@ -6,7 +6,7 @@ The DSP runs in **sound-core** (Rust → WebAssembly), which lives in its own re
 ## Architecture
 
 ```
-shinra-engine/sound-core          ShinraMage/SoundTool
+shinra-engine/sound-core          shinra-engine/SoundTool
   Rust crate                        SvelteKit 2 + Svelte 5 runes + Tailwind 4 (static, GitHub Pages)
   tag v* → Test → Release           src/lib/sound-core/   typed wrapper over the sc_* exports
   asset: sound-core.wasm  ───────▶  static/sound-core.wasm  (CI downloads the latest release)
